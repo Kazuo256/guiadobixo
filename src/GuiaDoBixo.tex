@@ -8,12 +8,15 @@
 \usepackage{latexsym}
 \usepackage{amsmath}
 \usepackage{float}
+\usepackage{xurl}
+\usepackage{adjustbox} % Para adicionar imagens aos títulos 
+\usepackage{afterpage} % para páginas em branco
 \usepackage{units} % Para frações bonitas
 \usepackage{verbatim} % Para que o bloco {comment} funcione
 \usepackage[pdfborder={0 0 0}]{hyperref}
 \usepackage{wrapfig} % Para o qrcode do editorial
 \usepackage[labelformat=empty]{caption} % Para tirar o "Figure:" da caption do QRCode
-
+\usepackage{datatool} % Para tabela do editorial, permite ordenar os nomes em ordem alfabética
 %\usepackage{showframe} %Para mostrar o frame do arquivo
 
 \newcounter{qcounter}
@@ -51,6 +54,7 @@
 % Veja a primeira linha de editorial.tex para entender melhor.
 % Delimita o editorial (que não entra no Índice):
 \newenvironment{editorial}[1] {
+    \thispagestyle{empty}
     \framebox[\textwidth] {
         \rule[-1.2ex]{5ex}{5.5ex}
         {\Large\sf #1}
@@ -62,6 +66,12 @@
 }{
 \thispagestyle{empty}
 \pagebreak
+}
+
+% Adiciona um nome a tabela de colaboradores do editorial
+\newcommand{\addcolaborador}[1]{%
+  \DTLnewrow{colaboradores}%
+  \DTLnewdbentry{colaboradores}{nome}{#1}%
 }
 
 
@@ -133,10 +143,10 @@
 
 % Coloca um mapa
 \newcommand{\mapa}[1] {
-    \begin{figure}[H]
-        \centering
-        \includegraphics[height=\textwidth, angle=90]{img/#1}
-    \end{figure}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=\textheight, angle=90]{img/#1}
+	\end{figure}
 }
 
 %FIXME GAMBIARRA
@@ -148,7 +158,19 @@
     \end{figure}
 }
 
+% Comando auxiliar para o \paginaembranco
+\newcommand\blankpage{%
+    \null
+    \thispagestyle{empty}%
+    \addtocounter{page}{-1}%
+    \newpage
+    }
 
+% Cria uma página em branco SEM NUMERAÇÃO após completar a atual
+% (assim que é possível)
+\newcommand\paginaembranco{%
+    \afterpage{\blankpage}
+    }
 
 % ============================ Documento ===============================
 \begin{document}
@@ -157,7 +179,7 @@
 \begin{figure}[p]
   %\begin{center}
     %\hspace{1.7cm}
-    \includegraphics[height=1.05\textheight]{img/capa_2020.jpeg} %REFTIME
+    \includegraphics[height=1\textheight]{img/capa2026.pdf} %REFTIME
   %\end{center}
 \end{figure}
 \thispagestyle{empty} % Some com aquele número 1 feio na capa.
@@ -198,13 +220,15 @@
 \pagenumbering{arabic}
 
 
-% Comissão de Trote e o Kit-bixo -----------------------------------------------
-\input{comissao_e_kit_bixo.tex}
+% Comissão de Trote e o Kit-bixe -----------------------------------------------
+\input{comissao_e_kit_bixe.tex}
 \quadrinhos{1}
+\pagebreak
 
 % O CAMat ----------------------------------------------------------------------
 \input{camat.tex}
 \quadrinhos{2}
+\pagebreak
 
 % A Atlética -------------------------------------------------------------------
 \input{atletica.tex}
@@ -213,9 +237,12 @@
 \input{dissecando_os_cursos.tex}
 \pagebreak
 
+% AACs e ATPAs ------------------------------------------------------------------
+\input{aac_atpa.tex}
+\quadrinhos{6}
+\pagebreak
 % Júpiter Web ------------------------------------------------------------------
 \input{jupiter.tex}
-\quadrinhos{6}
 \pagebreak
 
 % Um Pouco Sobre o IME ---------------------------------------------------------
@@ -224,36 +251,45 @@
 % Atitude, bixo! ---------------------------------------------------------------
 \input{atitude_bixo.tex}
 
-% CCSL - Centro de Competência em Software Livre
+% Estensão ---------------------------------------------------------------------
+\input{extensao.tex}
 
-\input{ccsl.tex}
 \pagebreak
+% CCSL - Centro de Competência em Software Livre -------------------------------
+\input{ccsl.tex}
+
 % CRInt ------------------------------------------------------------------------
 \input{crint.tex}
+
+% iCEM - Iniação Científica para Computação, Estatística e Matemática ----------
+\input{icem.tex}
 
 % Cursos de Verão --------------------------------------------------------------
 \input{cursos_verao.tex}
 
 % CEC --------------------------------------------------------------------------
 \input{cec.tex}
-
+\pagebreak
 % CAEM -------------------------------------------------------------------------
 \input{caem.tex}
+\pagebreak
 
 % Um Pouco Sobre a USP ---------------------------------------------------------
 \input{sobre_a_usp.tex}
 
 % Um Pouco Sobre o DCE ---------------------------------------------------------
 \input{sobre_o_dce.tex}
-
 \quadrinhos{5}
+\pagebreak
 
 % Hospital Universitário -------------------------------------------------------
 \input{hospital_universitario.tex}
-
 \pagebreak
+
 % Tudo Que Vai Volta -----------------------------------------------------------
 \input{transporte.tex}
+
+\pagebreak
 
 % Guia de jogos da Vivência ----------------------------------------------------
 \input{guia_de_jogos.tex}
@@ -263,13 +299,11 @@
 
 % Dicas ------------------------------------------------------------------------
 \input{dicas.tex}
-\quadrinhos{9}
 
 %FIXME GAMBIARRA para não quebrar página num lugar zuado
-\pagebreak
 
 % Melodias para a bixarada -----------------------------------------------------
-%\pagebreak
+\pagebreak
 \input{musicas.tex}
 
 % Utilidades -------------------------------------------------------------------
@@ -287,14 +321,9 @@
 %REFTIME
 % O guia precisa ter um número de páginas totais múltiplo de 4, e a última
 % página tem que estar vazia
-
-\newpage
-\thispagestyle{empty}
-\pagebreak
-
-\newpage\phantom{skip}
-\thispagestyle{empty}
-\pagebreak
-
+\paginaembranco
+\paginaembranco
+\paginaembranco
+\paginaembranco
 
 \end{document}
